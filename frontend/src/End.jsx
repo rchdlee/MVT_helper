@@ -114,13 +114,21 @@ const End = (props) => {
 
   const headers = [
     { label: "Mouse", key: "mouse" },
+    { label: "Event Number", key: "event_num" },
     { label: "Type", key: "type" },
     { label: "Location", key: "location" },
     { label: "Note", key: "note" },
     { label: "Actual Event Time (s)", key: "actual_event_time" },
     { label: "Actual Measure Time (s)", key: "actual_measure_time" },
+    {
+      label: "Actual Posture Start Time (s)",
+      key: "actual_posture_start_time",
+    },
+    { label: "Actual Posture End Time (s)", key: "actual_posture_end_time" },
     { label: "Video Event Time (s)", key: "video_event_time" },
     { label: "Video Measure Time (s)", key: "video_measure_time" },
+    { label: "Video Posture Start Time (s)", key: "video_posture_start_time" },
+    { label: "Video Posture End Time (s)", key: "video_posture_end_time" },
     { label: "Pixel Area", key: "pixel_area" },
     { label: "Calculations", key: "calculations" },
   ];
@@ -129,9 +137,10 @@ const End = (props) => {
 
   props.data.data.forEach((cat) => {
     const mouseName = cat.categoryName;
-    cat.events.forEach((event) => {
+    cat.events.forEach((event, i) => {
       csvData.push({
         mouse: mouseName,
+        event_num: i + 1,
         type: event.eventType,
         location: event.location,
         note: event.note,
@@ -140,8 +149,18 @@ const End = (props) => {
           event.eventType === "void"
             ? calculateVideoClockTime(event.measureAtTimeSec)
             : "",
+        actual_posture_start_time:
+          event.eventType === "void" && event.voidPostureStartTimeSec != null
+            ? calculateVideoClockTime(event.voidPostureStartTimeSec)
+            : "",
+        actual_posture_end_time:
+          event.eventType === "void" && event.voidPostureEndTimeSec != null
+            ? calculateVideoClockTime(event.voidPostureEndTimeSec)
+            : "",
         video_event_time: event.eventTimeSec,
         video_measure_time: event.measureAtTimeSec,
+        video_posture_start_time: event.voidPostureStartTimeSec,
+        video_posture_end_time: event.voidPostureEndTimeSec,
         pixel_area: event.pixelArea,
         calculations: event.calculations,
       });
@@ -151,8 +170,8 @@ const End = (props) => {
   console.log(props.data.data, csvData, "👏");
 
   return (
-    <div className="flex flex-col justify-between">
-      <div>
+    <div className="flex flex-col justify-between h-full">
+      <div className="h-7/10">
         <button
           onClick={backButtonHandler}
           className="flex gap-1 items-end group"
@@ -160,11 +179,13 @@ const End = (props) => {
           <p>👈</p>
           <p className="group-hover:underline">Back to Timeline</p>
         </button>
-        <EventSummary
-          eventData={props.data.data}
-          calculateVideoClockTime={calculateVideoClockTime}
-          seekTo={props.seekTo}
-        />
+        <div className="h-full">
+          <EventSummary
+            eventData={props.data.data}
+            calculateVideoClockTime={calculateVideoClockTime}
+            seekTo={props.seekTo}
+          />
+        </div>
       </div>
       {props.backendIsProcessing && (
         <div className="w-32 flex justify-center">

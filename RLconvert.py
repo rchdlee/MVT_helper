@@ -39,16 +39,25 @@ def convert_wmv_to_mp4(parent_directory):
         # -crf 23: Constant Rate Factor (default quality setting, lower means better quality)
         command = [
             "ffmpeg",
-            "-i",
-            str(wmv_path),
-            "-c:v",
-            "libx264",
-            "-crf",
-            "23",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
+            "-n",
+            "-i", str(wmv_path),
+
+            # Video encoding
+            "-c:v", "libx264",
+            "-crf", "17",
+            "-preset", "slow",
+
+            # Preserve source frames
+            "-fps_mode", "passthrough",
+
+            # Browser compatibility
+            "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart",
+
+            # Audio encoding
+            "-c:a", "aac",
+            "-b:a", "192k",
+
             str(mp4_path),
         ]
 

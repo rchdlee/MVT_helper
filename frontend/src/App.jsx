@@ -13,6 +13,7 @@ import {
   setEndTimeIRL,
   editEventTime,
   resetCategories,
+  orderEvents,
 } from "./store/annotation-slice";
 
 import testVideo from "./assets/video1mp4.mp4";
@@ -251,10 +252,17 @@ function App() {
   };
 
   const submitAnnotationsHandler = async () => {
-    console.log("submitting to backend", eventData);
+    dispatch(orderEvents());
+
+    const sortedEventData = eventData.map((mouse) => ({
+      ...mouse,
+      events: mouse.events.toSorted((a, b) => a.eventTimeSec - b.eventTimeSec),
+    }));
+
+    console.log("submitting to backend", sortedEventData);
     setBackendIsProcessing(true);
 
-    const mouseIDs = eventData.map((obj) => {
+    const mouseIDs = sortedEventData.map((obj) => {
       return obj.categoryName;
     });
 
@@ -280,19 +288,19 @@ function App() {
 
     // // check if all voids have a measure@ time // //
     let allVoidsHaveData = true;
-    for (let i = 0; i < eventData.length; i++) {
-      for (let j = 0; j < eventData[i].events.length; j++) {
+    for (let i = 0; i < sortedEventData.length; i++) {
+      for (let j = 0; j < sortedEventData[i].events.length; j++) {
         // console.log(
         //   "looping through",
-        //   eventData[i].events,
+        //   sortedEventData[i].events,
         //   "looking at this event:",
-        //   eventData[i].events[j]
+        //   sortedEventData[i].events[j]
         // );
         if (
-          eventData[i].events[j].eventType === "void" &&
-          eventData[i].events[j].measureAtTimeSec === null
+          sortedEventData[i].events[j].eventType === "void" &&
+          sortedEventData[i].events[j].measureAtTimeSec === null
         ) {
-          // console.log(eventData[i].events[j].eventID, "is not filled");
+          // console.log(sortedEventData[i].events[j].eventID, "is not filled");
           allVoidsHaveData = false;
         }
       }
@@ -306,11 +314,11 @@ function App() {
 
     if (allVoidsHaveData) {
       const timePointArray = [];
-      for (let i = 0; i < eventData.length; i++) {
+      for (let i = 0; i < sortedEventData.length; i++) {
         let arr = [];
-        for (let j = 0; j < eventData[i].events.length; j++) {
-          if (eventData[i].events[j].eventType === "void") {
-            arr.push(eventData[i].events[j].measureAtTimeSec);
+        for (let j = 0; j < sortedEventData[i].events.length; j++) {
+          if (sortedEventData[i].events[j].eventType === "void") {
+            arr.push(sortedEventData[i].events[j].measureAtTimeSec);
           }
         }
         timePointArray.push(arr);

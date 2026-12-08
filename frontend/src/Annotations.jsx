@@ -90,7 +90,7 @@ const Annotations = (props) => {
     if (finalTime > props.videoState.duration) {
       for (let i = 0; i <= numberOfTicks; i++) {
         zoomTimelineTicksTemp.push(
-          (i - numberOfTicks) * tickInterval + props.videoState.duration
+          (i - numberOfTicks) * tickInterval + props.videoState.duration,
         );
         setZoomTimelineTicks(zoomTimelineTicksTemp);
       }
@@ -98,7 +98,7 @@ const Annotations = (props) => {
     if (initialTime > 0 && finalTime < props.videoState.duration) {
       for (let i = 0; i <= numberOfTicks; i++) {
         zoomTimelineTicksTemp.push(
-          props.videoState.playedSec + (i - offset) * tickInterval
+          props.videoState.playedSec + (i - offset) * tickInterval,
         );
       }
       setZoomTimelineTicks(zoomTimelineTicksTemp);
@@ -190,7 +190,7 @@ const Annotations = (props) => {
         eventTime: currentTime,
         category: categoryName,
         eventID: eventID,
-      })
+      }),
     );
 
     props.setSelectedAnnotationIdentifiers({
@@ -296,6 +296,12 @@ const Annotations = (props) => {
             const measureAtTimeInRange =
               event.measureAtTimeSec > timelineValueRange[0] &&
               event.measureAtTimeSec < timelineValueRange[1];
+            const voidPostureStartTimeInRange =
+              event.voidPostureStartTimeSec > timelineValueRange[0] &&
+              event.voidPostureStartTimeSec < timelineValueRange[1];
+            const voidPostureEndTimeInRange =
+              event.voidPostureStartTimeSec > timelineValueRange[0] &&
+              event.voidPostureStartTimeSec < timelineValueRange[1];
 
             const measureAtTimeOffsetLeftFromEventTime =
               ((event.measureAtTimeSec - event.eventTimeSec) /
@@ -304,23 +310,62 @@ const Annotations = (props) => {
                 props.videoState.duration) *
               timelineContainerWidth *
               props.zoom;
+            const voidPostureStartOffsetLeftFromEventTime =
+              ((event.voidPostureStartTimeSec - event.eventTimeSec) /
+                //  -
+                // timelineValueRange[0]
+                props.videoState.duration) *
+              timelineContainerWidth *
+              props.zoom;
+            const voidPostureEndOffsetLeftFromEventTime =
+              ((event.voidPostureEndTimeSec - event.eventTimeSec) /
+                //  -
+                // timelineValueRange[0]
+                props.videoState.duration) *
+              timelineContainerWidth *
+              props.zoom;
 
             // event type:
             // void -> if has measureattime, set color (blue)
+            // void -> if has measureattime + void posture start/end, set color (green)
             // void -> if doesnt have measureat time, set color (red)
             // leak -> set color (orange)
             const isVoid = event.eventType === "void";
             const isLeak = event.eventType === "leak";
 
-            const voidDataIsComplete =
-              isVoid && event.measureAtTimeSec !== null;
+            const voidDataIsComplete = isVoid && event.measureAtTimeSec != null;
+
+            const detailedVoidDataIsComplete =
+              event.voidPostureStartTimeSec != null &&
+              event.voidPostureEndTimeSec != null;
+
+            if (detailedVoidDataIsComplete) {
+              console.log(
+                timelineValueRange,
+                event,
+                measureAtTimeInRange,
+                voidPostureStartTimeInRange,
+                voidPostureEndTimeInRange,
+                "data complete",
+                voidPostureStartOffsetLeftFromEventTime,
+                voidPostureEndOffsetLeftFromEventTime,
+                measureAtTimeOffsetLeftFromEventTime,
+              );
+            }
 
             let color;
             let width;
-            if (isVoid && voidDataIsComplete) {
+
+            if (isVoid && voidDataIsComplete && detailedVoidDataIsComplete) {
+              color = "bg-green-400 z-50";
+              width = "w-[4px]";
+            }
+
+            if (isVoid && voidDataIsComplete && !detailedVoidDataIsComplete) {
               color = "bg-blue-400 z-50";
               width = "w-[4px]";
             }
+
             if (isVoid && !voidDataIsComplete) {
               color = "bg-red-500 z-50";
               width = "w-[4px]";
@@ -351,6 +396,7 @@ const Annotations = (props) => {
                         : "opacity-0"
                     } opacity-0 group-hover:opacity-100`}
                   ></div>
+                  {/* Measure At Time Marker */}
                   {measureAtTimeInRange && (
                     <div
                       className={`absolute w-[2px] h-full bg-black ${
@@ -361,6 +407,34 @@ const Annotations = (props) => {
                       } group-hover:opacity-100`}
                       style={{
                         left: `${measureAtTimeOffsetLeftFromEventTime}px`,
+                      }}
+                    ></div>
+                  )}
+                  {/* Posture Start Time Marker */}
+                  {voidPostureStartTimeInRange && (
+                    <div
+                      className={`absolute w-[2px] h-full bg-violet-500 ${
+                        props.selectedAnnotationIdentifiers?.eventID ===
+                        event.eventID
+                          ? "opacity-100"
+                          : "opacity-0"
+                      } group-hover:opacity-100`}
+                      style={{
+                        left: `${voidPostureStartOffsetLeftFromEventTime}px`,
+                      }}
+                    ></div>
+                  )}
+                  {/* Poster End Time Marker */}
+                  {voidPostureEndTimeInRange && (
+                    <div
+                      className={`absolute w-[2px] h-full bg-red-500 ${
+                        props.selectedAnnotationIdentifiers?.eventID ===
+                        event.eventID
+                          ? "opacity-100"
+                          : "opacity-0"
+                      } group-hover:opacity-100`}
+                      style={{
+                        left: `${voidPostureEndOffsetLeftFromEventTime}px`,
                       }}
                     ></div>
                   )}

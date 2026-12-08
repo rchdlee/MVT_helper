@@ -166,6 +166,12 @@ const SelectFolder = (props) => {
           eventType: event["Type"],
           eventTimeSec: +event["Video Event Time (s)"],
           measureAtTimeSec: +event["Video Measure Time (s)"],
+          voidPostureStartTimeSec: event["Video Posture Start Time (s)"]
+            ? +event["Video Posture Start Time (s)"]
+            : null,
+          voidPostureEndTimeSec: event["Video Posture End Time (s)"]
+            ? +event["Video Posture End Time (s)"]
+            : null,
           eventID: uuidv4(),
           location: event["Location"],
           note: event["Note"],

@@ -32,6 +32,8 @@ const initialState = {
   //         eventType: "void",
   //         eventTimeSec: 25,
   //         measureAtTimeSec: 200,
+  //         voidPostureStartTimeSec: 24,
+  //         voidPostureEndTimeSec: 28
   //         eventID: "testid1a",
   //         location: "RBC",
   //         note: "my note",
@@ -131,6 +133,8 @@ const annotationSlice = createSlice({
           eventType: eventType,
           eventTimeSec: eventTime,
           measureAtTimeSec: null,
+          voidPostureStartTimeSec: null,
+          voidPostureEndTimeSec: null,
           location: "",
           note: "",
           pixelArea: null,
@@ -214,6 +218,35 @@ const annotationSlice = createSlice({
           return event.eventID === eventID;
         })[0].measureAtTimeSec = measureAtTime;
     },
+    setVoidPostureStartTime: (state, action) => {
+      const data = action.payload;
+      const categoryName = data.category;
+      const eventID = data.eventID;
+      const voidPostureStartTime = data.voidPostureStartTime;
+
+      state.data
+        .filter((cat) => {
+          return cat.categoryName === categoryName;
+        })[0]
+        .events.filter((event) => {
+          return event.eventID === eventID;
+        })[0].voidPostureStartTimeSec = voidPostureStartTime;
+    },
+    setVoidPostureEndTime: (state, action) => {
+      console.log("end from redux");
+      const data = action.payload;
+      const categoryName = data.category;
+      const eventID = data.eventID;
+      const voidPostureEndTime = data.voidPostureEndTime;
+
+      state.data
+        .filter((cat) => {
+          return cat.categoryName === categoryName;
+        })[0]
+        .events.filter((event) => {
+          return event.eventID === eventID;
+        })[0].voidPostureEndTimeSec = voidPostureEndTime;
+    },
     setLocationString: (state, action) => {
       const data = action.payload;
       const categoryName = data.category;
@@ -289,6 +322,25 @@ const annotationSlice = createSlice({
       const metadata = action.payload.metadata;
       state.metadata = metadata;
     },
+    // orderEvents: (state, action) => {
+    //   state.data.forEach((mouseData, i) => {
+    //     const sortedEvents = mouseData.events.toSorted(
+    //       (a, b) => a.eventTimeSec - b.eventTimeSec,
+    //     );
+    //     mouseData.events = sortedEvents;
+    //   });
+    // },
+    orderEvents: (state) => {
+      return {
+        ...state,
+        data: state.data.map((mouseData) => ({
+          ...mouseData,
+          events: mouseData.events.toSorted(
+            (a, b) => a.eventTimeSec - b.eventTimeSec,
+          ),
+        })),
+      };
+    },
   },
 });
 
@@ -301,12 +353,15 @@ export const {
   setMetadataValue,
   switchEventType,
   setMeasureAtTime,
+  setVoidPostureStartTime,
+  setVoidPostureEndTime,
   setLocationString,
   setNoteString,
   editEventTime,
   deleteEvent,
   loadCategories,
   loadMetadata,
+  orderEvents,
 } = annotationSlice.actions;
 
 export default annotationSlice.reducer;

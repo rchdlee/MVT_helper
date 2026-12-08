@@ -3,7 +3,7 @@ import { secondsToMinAndSecDecimal } from "./helpers/SecondsTimeFormat";
 
 const EventSummary = (props) => {
   const [selectedTab, setSelectedTab] = useState(
-    props.eventData[0].categoryName
+    props.eventData[0].categoryName,
   );
 
   const setMouseTabHandler = (e) => {
@@ -43,38 +43,100 @@ const EventSummary = (props) => {
               key={event.eventID}
               className={`${event.eventType === "void" && "bg-green-200"} ${
                 event.eventType === "leak" && "bg-orange-200"
-              }`}
+              } mb-2`}
             >
               <div className="flex gap-1">
                 <p>{index + 1}.</p>
                 <p>{event.eventType}</p>
               </div>
-              <button
-                className="flex gap-1 group cursor-pointer"
-                onClick={seekToTimeHandler}
-                id={event.eventTimeSec}
-              >
-                <p>Event Time:</p>
-                <div className="group-hover:underline flex gap-1">
-                  <p>{props.calculateVideoClockTime(event.eventTimeSec)}</p>
-                  <p>({secondsToMinAndSecDecimal(event.eventTimeSec)})</p>
-                </div>
-              </button>
-              {event.eventType === "void" && (
+              <div className="flex gap-2 pl-4">
                 <button
                   className="flex gap-1 group cursor-pointer"
                   onClick={seekToTimeHandler}
-                  id={event.measureAtTimeSec}
+                  id={event.eventTimeSec}
                 >
-                  <p>Measuring Time:</p>
+                  <p>Event Time:</p>
                   <div className="group-hover:underline flex gap-1">
-                    <p>
-                      {props.calculateVideoClockTime(event.measureAtTimeSec)}
-                    </p>
-                    <p>({secondsToMinAndSecDecimal(event.measureAtTimeSec)})</p>
+                    <p>{props.calculateVideoClockTime(event.eventTimeSec)}</p>
+                    <p>({secondsToMinAndSecDecimal(event.eventTimeSec)})</p>
                   </div>
                 </button>
-              )}
+                <div>
+                  <p>///</p>
+                </div>
+                {event.eventType === "void" && (
+                  <button
+                    className="flex gap-1 group cursor-pointer"
+                    onClick={seekToTimeHandler}
+                    id={event.measureAtTimeSec}
+                  >
+                    <p>Measuring Time:</p>
+                    <div className="group-hover:underline flex gap-1">
+                      <p>
+                        {props.calculateVideoClockTime(event.measureAtTimeSec)}
+                      </p>
+                      <p>
+                        ({secondsToMinAndSecDecimal(event.measureAtTimeSec)})
+                      </p>
+                    </div>
+                  </button>
+                )}
+              </div>
+              {event.voidPostureStartTimeSec != null &&
+                event.voidPostureEndTimeSec != null && (
+                  <div className="flex gap-2 pl-4">
+                    <button
+                      className="flex gap-1 group cursor-pointer"
+                      onClick={seekToTimeHandler}
+                      id={event.voidPostureStartTimeSec}
+                    >
+                      <p>Posture Start:</p>
+                      <div className="group-hover:underline flex gap-1">
+                        <p>
+                          {props.calculateVideoClockTime(
+                            event.voidPostureStartTimeSec,
+                          )}
+                        </p>
+                        <p>
+                          (
+                          {secondsToMinAndSecDecimal(
+                            event.voidPostureStartTimeSec,
+                          )}
+                          )
+                        </p>
+                      </div>
+                    </button>
+                    <div>
+                      <p>///</p>
+                    </div>
+
+                    <button
+                      className="flex gap-1 group cursor-pointer"
+                      onClick={seekToTimeHandler}
+                      id={event.voidPostureEndTimeSec}
+                    >
+                      <p>Posture End Time:</p>
+                      <div className="group-hover:underline flex gap-1">
+                        <p>
+                          {props.calculateVideoClockTime(
+                            event.voidPostureEndTimeSec,
+                          )}
+                        </p>
+                        <p>
+                          (
+                          {secondsToMinAndSecDecimal(
+                            event.voidPostureEndTimeSec,
+                          )}
+                          )
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+                )}
+
+              <div className="pl-4">
+                <p>{event.note}</p>
+              </div>
             </div>
           );
         })}
@@ -83,10 +145,10 @@ const EventSummary = (props) => {
   });
 
   return (
-    <div>
+    <div className="h-full">
       {/* tabs */}
       <div className="flex">{mouseTabsJSX}</div>
-      <div>{eventSummaryJSX}</div>
+      <div className="h-full overflow-auto">{eventSummaryJSX}</div>
     </div>
   );
 };
