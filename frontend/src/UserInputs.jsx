@@ -120,6 +120,21 @@ const UserInputs = (props) => {
                 </div>
                 <div className="">
                   <div>
+                    <label htmlFor="native_fps" className="text-xs">
+                      Native FPS
+                    </label>
+                  </div>
+                  <input
+                    type="text"
+                    id="native_fps"
+                    className="border-[1px] text-sm px-[2px]"
+                    placeholder="0.133s>7.5; 0.667s>1.5"
+                    defaultValue={metadataRedux.native_fps}
+                    onBlur={setMetadataHandler}
+                  />
+                </div>
+                <div className="">
+                  <div>
                     <label htmlFor="group" className="text-xs">
                       Group
                     </label>

@@ -2,6 +2,8 @@ import { useSelector } from "react-redux";
 
 const DownloadJSON = (props) => {
   const metadataRedux = useSelector((state) => state.annotation.metadata);
+  console.log(metadataRedux.native_fps);
+  console.log(typeof metadataRedux.native_fps);
 
   const downloadJSON = () => {
     const metadataJSON = JSON.stringify(metadataRedux);

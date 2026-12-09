@@ -300,8 +300,8 @@ const Annotations = (props) => {
               event.voidPostureStartTimeSec > timelineValueRange[0] &&
               event.voidPostureStartTimeSec < timelineValueRange[1];
             const voidPostureEndTimeInRange =
-              event.voidPostureStartTimeSec > timelineValueRange[0] &&
-              event.voidPostureStartTimeSec < timelineValueRange[1];
+              event.voidPostureEndTimeSec > timelineValueRange[0] &&
+              event.voidPostureEndTimeSec < timelineValueRange[1];
 
             const measureAtTimeOffsetLeftFromEventTime =
               ((event.measureAtTimeSec - event.eventTimeSec) /

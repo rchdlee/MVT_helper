@@ -14,6 +14,8 @@ import {
   editEventTime,
   resetCategories,
   orderEvents,
+  setVideoFPS,
+  setVideoFrameNum,
 } from "./store/annotation-slice";
 
 import testVideo from "./assets/video1mp4.mp4";
@@ -26,6 +28,8 @@ import EventInformation from "./EventInformation";
 import End from "./End";
 import UserInputs from "./UserInputs";
 
+import getVideoMetadata from "./helpers/getVideoMetadata";
+
 function App() {
   const playerRef = useRef();
   // //
@@ -36,6 +40,9 @@ function App() {
   const [videoName, setVideoName] = useState(null);
   const [videoIsLoaded, setVideoIsLoaded] = useState(false);
   const [fullPath, setFullPath] = useState(null);
+
+  // Native video fps, # frames, etc
+  const [videoMetadata, setVideoMetadata] = useState(null);
 
   const [loadedMetadata, setLoadedMetadata] = useState(null); // for pre-filling information when looking at a video that was already completed
   // //
@@ -122,7 +129,7 @@ function App() {
   }, [videoState.playing, videoState.playedSec, videoState.duration]); // Include dependencies
 
   // // HANDLERS // //
-  const handleFileUpload = (e, isFolder = false, mp4File) => {
+  const handleFileUpload = async (e, isFolder = false, mp4File) => {
     let file;
     console.log(isFolder, mp4File);
 
@@ -136,6 +143,18 @@ function App() {
       alert(
         "WMV files are not supported by most browsers. Please convert your WMV file to MP4 format for best compatibility.\n\nYou can use tools like FFmpeg or online converters to convert WMV to MP4.",
       );
+      return;
+    }
+
+    // Extract FPS, frame count, etc from video
+    try {
+      const videoMetadata = await getVideoMetadata(mp4File);
+      console.log(videoMetadata);
+      setVideoMetadata(videoMetadata);
+    } catch (error) {
+      console.error("Failed to extract video metadata:", error);
+      setVideoMetadata(null);
+      alert("Could not extract video metadata.");
       return;
     }
 
@@ -252,6 +271,9 @@ function App() {
   };
 
   const submitAnnotationsHandler = async () => {
+    console.log(videoMetadata, "submitted button!!!");
+    dispatch(setVideoFPS(videoMetadata.fps));
+    dispatch(setVideoFrameNum(videoMetadata.frameCount));
     dispatch(orderEvents());
 
     const sortedEventData = eventData.map((mouse) => ({

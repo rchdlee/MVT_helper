@@ -5,6 +5,7 @@ import {
   loadMetadata,
   setMetadataValue,
   setupCategories,
+  setVideoName,
 } from "../store/annotation-slice";
 
 import Papa from "papaparse";
@@ -60,6 +61,7 @@ const SelectFolder = (props) => {
           // props.setLoadedMetadata(jsonData);
 
           dispatch(loadMetadata({ metadata: jsonData }));
+          dispatch(setVideoName(mp4File.name));
 
           console.log(jsonData);
 

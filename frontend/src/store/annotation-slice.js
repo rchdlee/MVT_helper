@@ -7,6 +7,10 @@ const initialState = {
   metadata: {
     video_start_time: null,
     video_end_time: null,
+    video_name: null,
+    video_frame_num: null,
+    video_fps: null,
+    native_fps: null,
     first_mouse_enter_time: null,
     group: null,
     cohort: null,
@@ -155,10 +159,43 @@ const annotationSlice = createSlice({
       // state.endTimeIRL = endTime;
       state.metadata.video_end_time = endTime;
     },
+    setVideoName: (state, action) => {
+      const videoName = action.payload;
+
+      // needs a check so that correct format is inputted
+      // state.endTimeIRL = endTime;
+      state.metadata.video_name = videoName;
+    },
+    setVideoFrameNum: (state, action) => {
+      const frameNum = action.payload;
+      console.log("set frame number in redux", frameNum);
+
+      // needs a check so that correct format is inputted
+      // state.endTimeIRL = endTime;
+      state.metadata.video_frame_num = frameNum;
+    },
+    setVideoFPS: (state, action) => {
+      const videoFPS = action.payload;
+
+      // needs a check so that correct format is inputted
+      // state.endTimeIRL = endTime;
+      state.metadata.video_fps = +videoFPS;
+    },
+    setNativeFPS: (state, action) => {
+      const nativeFPS = action.payload;
+
+      // needs a check so that correct format is inputted
+      // state.endTimeIRL = endTime;
+      state.metadata.native_fps = nativeFPS;
+    },
     setMetadataValue: (state, action) => {
       const data = action.payload;
       const category = data.category;
-      const value = data.value;
+      let value = data.value;
+
+      if (data.category === "native_fps") {
+        value = +value;
+      }
 
       state.metadata[category] = value;
       console.log(state);
@@ -350,6 +387,10 @@ export const {
   addNewEvent,
   setStartTimeIRL,
   setEndTimeIRL,
+  setVideoName,
+  setVideoFrameNum,
+  setVideoFPS,
+  setNativeFPS,
   setMetadataValue,
   switchEventType,
   setMeasureAtTime,
